@@ -1,9 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Moon, Settings, Sun, RotateCcw } from 'lucide-react';
+import { Download, Moon, Settings, Sun, RotateCcw } from 'lucide-react';
 import { AppSettings } from '../types';
 
 interface HeaderProps {
   settings: AppSettings;
+  canInstallPwa: boolean;
+  isTelegram: boolean;
+  onInstallPwa: () => void;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onResetAll: () => void;
   onBrandClick: () => void;
@@ -11,6 +14,9 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({
   settings,
+  canInstallPwa,
+  isTelegram,
+  onInstallPwa,
   onUpdateSettings,
   onResetAll,
   onBrandClick,
@@ -51,7 +57,9 @@ export const Header: React.FC<HeaderProps> = ({
         </span>
         <span>
           <div className="brand-title">Четвёртый путь</div>
-          <div className="brand-subtitle">Школа внимания</div>
+          <div className="brand-subtitle">
+            {isTelegram ? 'Telegram · Школа внимания' : 'Школа внимания'}
+          </div>
         </span>
       </button>
 
@@ -86,7 +94,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div>
                 <div className="settings-row-label">Свободный доступ</div>
                 <div className="settings-row-hint">
-                  Открыть все готовые уроки сразу без последовательной блокировки
+                  Открыть все 16 уроков сразу без последовательной блокировки
                 </div>
               </div>
               <button
@@ -102,6 +110,23 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="toggle-thumb" />
               </button>
             </div>
+
+            {canInstallPwa && !isTelegram && (
+              <>
+                <div className="divider" />
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-full"
+                  onClick={() => {
+                    onInstallPwa();
+                    setMenuOpen(false);
+                  }}
+                >
+                  <Download size={15} />
+                  Установить приложение (PWA)
+                </button>
+              </>
+            )}
 
             <div className="divider" />
 

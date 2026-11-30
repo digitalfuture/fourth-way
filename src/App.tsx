@@ -13,6 +13,7 @@ import {
 } from './types';
 import { createJournalEntry, storageService } from './services/storage';
 import { playGentleBell } from './services/chime';
+import { telegramService } from './services/telegram';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
 import { PathView } from './components/PathView';
@@ -21,13 +22,45 @@ import { StopTrainer } from './components/StopTrainer';
 import { JournalView } from './components/JournalView';
 import { GlossaryView } from './components/GlossaryView';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 export const App: React.FC = () => {
   const [state, setState] = useState<AppState>(() => storageService.load());
   const [activeTab, setActiveTab] = useState<TabId>('path');
   const [activeLesson, setActiveLesson] = useState<Lesson | null>(null);
   const [stopBannerVisible, setStopBannerVisible] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [isTelegram] = useState<boolean>(() => telegramService.isMiniApp());
 
-  // Sync theme to document root & persist state
+  // Initialize Telegram Mini App if opened inside Telegram
+  useEffect(() => {
+    const tgScheme = telegramService.init();
+    if (tgScheme) {
+      telegramService.syncTheme(state.settings.theme);
+    }
+  }, []);
+
+  // Listen for PWA install prompt (Chrome / Edge / Android)
+  useEffect(() => {
+    const handler = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+    };
+    window.addEventListener('beforeinstallprompt', handler);
+    return () => window.removeEventListener('beforeinstallprompt', handler);
+  }, []);
+
+  // Sync Telegram native BackButton when inside a lesson
+  useEffect(() => {
+    return telegramService.bindBackButton(Boolean(activeLesson), () => {
+      setActiveLesson(null);
+    });
+  }, [activeLesson]);
+
+  // Sync theme to document root, Telegram chrome & persist state
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', state.settings.theme);
     const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -37,11 +70,13 @@ export const App: React.FC = () => {
         state.settings.theme === 'dark' ? '#12110f' : '#f5f1e8'
       );
     }
+    telegramService.syncTheme(state.settings.theme);
     storageService.save(state);
   }, [state]);
 
   const triggerStopSignal = useCallback(() => {
     playGentleBell();
+    telegramService.hapticImpact('medium');
     setStopBannerVisible(true);
 
     if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -77,7 +112,22 @@ export const App: React.FC = () => {
     }, delayMs);
 
     return () => window.clearTimeout(timerId);
-  }, [state.reminders.enabled, state.reminders.intervalMinutes, state.reminders.lastTriggeredAt, triggerStopSignal]);
+  }, [
+    state.reminders.enabled,
+    state.reminders.intervalMinutes,
+    state.reminders.lastTriggeredAt,
+    triggerStopSignal,
+  ]);
+
+  const handleInstallPwa = async () => {
+    if (!installPrompt) return;
+    try {
+      await installPrompt.prompt();
+      await installPrompt.userChoice;
+    } finally {
+      setInstallPrompt(null);
+    }
+  };
 
   const handleUpdateSettings = (patch: Partial<AppSettings>) => {
     setState((prev) => ({
@@ -101,6 +151,7 @@ export const App: React.FC = () => {
   };
 
   const handleMarkLessonStep = (lessonId: string, patch: Partial<LessonProgress>) => {
+    telegramService.hapticImpact('light');
     setState((prev) => {
       const existing: LessonProgress = prev.progress[lessonId] ?? {
         lessonId,
@@ -124,6 +175,7 @@ export const App: React.FC = () => {
     honestyOptionLabel: string;
     note: string;
   }): JournalEntry => {
+    telegramService.hapticSuccess();
     const entry = createJournalEntry({
       source: 'lesson',
       lessonId: params.lesson.id,
@@ -164,6 +216,7 @@ export const App: React.FC = () => {
     note: string;
     stopDetails: StopDetails;
   }) => {
+    telegramService.hapticSuccess();
     const entry = createJournalEntry({
       source: 'stop',
       centers: params.centers,
@@ -183,6 +236,7 @@ export const App: React.FC = () => {
     stateTag: string;
     note: string;
   }) => {
+    telegramService.hapticSuccess();
     const entry = createJournalEntry({
       source: 'manual',
       centers: params.centers,
@@ -204,6 +258,7 @@ export const App: React.FC = () => {
   };
 
   const handleChangeTab = (tab: TabId) => {
+    telegramService.hapticImpact('soft');
     setActiveTab(tab);
     if (tab !== 'path') {
       setActiveLesson(null);
@@ -212,6 +267,7 @@ export const App: React.FC = () => {
   };
 
   const handleSelectLesson = (lesson: Lesson) => {
+    telegramService.hapticImpact('light');
     setActiveTab('path');
     setActiveLesson(lesson);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -221,6 +277,9 @@ export const App: React.FC = () => {
     <div className="app-shell">
       <Header
         settings={state.settings}
+        canInstallPwa={Boolean(installPrompt)}
+        isTelegram={isTelegram}
+        onInstallPwa={handleInstallPwa}
         onUpdateSettings={handleUpdateSettings}
         onResetAll={handleResetAll}
         onBrandClick={() => {

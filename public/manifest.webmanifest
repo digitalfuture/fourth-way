@@ -1,0 +1,31 @@
+{
+  "name": "Четвёртый путь — Школа внимания",
+  "short_name": "Четвёртый путь",
+  "description": "Пошаговое приложение для саморазвития по методу Четвёртого пути: уровни, уроки, упражнения, тренажёр «Стоп» и дневник наблюдателя.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12110f",
+  "theme_color": "#12110f",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

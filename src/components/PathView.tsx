@@ -48,7 +48,7 @@ export const PathView: React.FC<PathViewProps> = ({
               {completedCount === 0
                 ? 'Начало пути'
                 : completedCount === totalAvailable
-                ? 'Базовые уровни пройдены'
+                ? 'Все 5 ступеней пройдены'
                 : `Следующий шаг · Урок ${nextLesson.number}`}
             </p>
             <h1 className="hero-title">
@@ -65,7 +65,7 @@ export const PathView: React.FC<PathViewProps> = ({
           {completedCount === 0
             ? 'Четвёртый путь не требует уходить от обычной жизни. Мы учимся пробуждать внимание прямо среди работы, дел и привычек — шаг за шагом.'
             : completedCount === totalAvailable
-            ? 'Вы прошли все готовые уроки первых двух ступеней. Возвращайтесь к упражнениям, делайте «Стоп-паузы» и ведите дневник наблюдений.'
+            ? 'Вы прошли все 16 уроков пяти ступеней. Возвращайтесь к любимым практикам, делайте «Стоп-паузы» и ведите дневник наблюдений.'
             : nextLesson.subtitle}
         </p>
 

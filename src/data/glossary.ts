@@ -98,6 +98,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     modernExample:
       'Обидеться, что коллега сухо поздоровался — внутреннее учитывание. Заметить, что он выглядит измотанным и не давить лишним разговором — внешнее.',
     relatedCenter: 'emotional',
+    introducedInLessonId: '3.1',
   },
   {
     id: 'many-is',
@@ -108,6 +109,7 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     modernExample:
       'Вечернее «Я» искренне решает встать в 6:30 на пробежку, а утреннее «Я» без малейших сомнений выключает будильник.',
     relatedCenter: 'intellectual',
+    introducedInLessonId: '4.1',
   },
   {
     id: 'buffers',
@@ -118,6 +120,18 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     modernExample:
       '«Я не прокрастинирую, я просто собираю больше информации, чтобы сделать идеально».',
     relatedCenter: 'intellectual',
+    introducedInLessonId: '4.2',
+  },
+  {
+    id: 'essence-personality',
+    term: 'Сущность и Ложная личность',
+    classicName: 'Сущность / Личность',
+    shortDefinition:
+      'Сущность — живое, подлинное в человеке. Ложная личность — воображаемая «витрина», которую мы постоянно защищаем ради одобрения и статуса.',
+    modernExample:
+      'Делать вид, что знаешь книгу, чтобы не показаться глупым — Ложная личность. Спокойно спросить «не читал, о чём она?» — свобода Сущности.',
+    relatedCenter: 'presence',
+    introducedInLessonId: '4.3',
   },
   {
     id: 'self-remembering',
@@ -128,5 +142,28 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     modernExample:
       'Вы ведёте важный разговор, внимательно слышите собеседника и одновременно чувствуете своё дыхание, опору ног и спокойное присутствие.',
     relatedCenter: 'presence',
+    introducedInLessonId: '5.1',
+  },
+  {
+    id: 'super-efforts',
+    term: 'Сознательные сверхусилия',
+    classicName: 'Сверх-усилия',
+    shortDefinition:
+      'Маленькое намеренное действие, выполненное осознанно и без негатива сразу после того, как привычка сказала «хватит» или «потом».',
+    modernExample:
+      'Устав вечером, спокойно за 2 минуты убрать рабочий стол с вниманием к движениям рук — без раздражения и желания похвастаться.',
+    relatedCenter: 'moving',
+    introducedInLessonId: '5.2',
+  },
+  {
+    id: 'chief-feature',
+    term: 'Главный недостаток',
+    classicName: 'Главная черта (Chief Feature)',
+    shortDefinition:
+      'Центральный повторяющийся узор механических реакций (например, потребность быть правым, страх показаться слабым или хроническая спешка), вокруг которого крутятся многие привычки.',
+    modernExample:
+      'Перечитывая дневник за месяц, вы замечаете, что 7 из 10 конфликтов начинались с одного импульса — доказать, что ваше мнение единственно верное.',
+    relatedCenter: 'presence',
+    introducedInLessonId: '5.3',
   },
 ];
